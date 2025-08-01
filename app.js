@@ -115,7 +115,7 @@ class HandDrawingApp {
         const indexFingerPip = landmarks[6];
         const middleFingerTip = landmarks[12];
         
-        const x = indexFingerTip.x * this.canvas.width;
+        const x = (1 - indexFingerTip.x) * this.canvas.width;
         const y = indexFingerTip.y * this.canvas.height;
         
         this.showCursor(x, y);
