@@ -6,12 +6,15 @@ class HandDrawingApp {
         this.cursor = document.getElementById('cursor');
         this.status = document.getElementById('status');
         this.loading = document.getElementById('loading');
+        this.clearBtn = document.getElementById('clearBtn');
+        this.colorOptions = document.querySelectorAll('.color-option');
         
         this.isDrawing = false;
         this.lastX = 0;
         this.lastY = 0;
         this.hands = null;
         this.camera = null;
+        this.currentColor = '#ffffff';
         
         this.init();
     }
@@ -21,6 +24,7 @@ class HandDrawingApp {
             await this.setupCamera();
             await this.setupCanvas();
             await this.setupHandTracking();
+            this.setupEventListeners();
             this.startHandTracking();
         } catch (error) {
             console.error('Initialization error:', error);
@@ -56,7 +60,9 @@ class HandDrawingApp {
         this.ctx.lineCap = 'round';
         this.ctx.lineJoin = 'round';
         this.ctx.lineWidth = 3;
-        this.ctx.strokeStyle = '#ffffff';
+        this.ctx.strokeStyle = this.currentColor;
+        
+        this.cursor.style.background = this.currentColor;
         
         window.addEventListener('resize', () => {
             this.canvas.width = this.video.videoWidth || window.innerWidth;
@@ -96,6 +102,27 @@ class HandDrawingApp {
     
     startHandTracking() {
         this.camera.start();
+    }
+    
+    setupEventListeners() {
+        this.clearBtn.addEventListener('click', () => {
+            this.clearCanvas();
+        });
+        
+        this.colorOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                this.selectColor(option);
+            });
+        });
+    }
+    
+    selectColor(option) {
+        this.colorOptions.forEach(opt => opt.classList.remove('active'));
+        option.classList.add('active');
+        this.currentColor = option.dataset.color;
+        this.ctx.strokeStyle = this.currentColor;
+        
+        this.cursor.style.background = this.currentColor;
     }
     
     onResults(results) {
